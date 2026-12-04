@@ -1,3 +1,5 @@
+#This is a test file for json storage(movement) data.
+
 from data.Json_Storage import Json_Storage
 
 storage = Json_Storage("data/youthvital_test.json")
