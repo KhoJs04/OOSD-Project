@@ -1,1 +1,153 @@
-from core.Health_Module import HealthModule
+from core.Health_Module import Health_Module
+from datetime import date, datetime, timedelta
+
+class Movement_Module(Health_Module):
+    def __init__(self, storage):
+        super().__init__("movement", "Rise & Active", storage)
+
+        self.__breakMinutes = 60
+        self.__stepTarget = 5000
+        self.__activeMinutesTarget = 30
+        self.__vitalityPoints = 0
+
+    def validateRecord(self, record):
+        if not isinstance(record, dict):
+            return False
+
+        recordId = record.get("id")
+        steps = record.get("steps")
+        minutes = record.get("activeMinutes")
+        breakCompleted = record.get("breakCompleted")
+
+        if not isinstance(recordId, str) or not recordId.strip():
+            return False
+
+        try:
+            recordDate = date.fromisoformat(record.get("date"))
+        except (TypeError, ValueError):
+            return False
+
+        if recordDate.isoformat() != record.get("date"):
+            return False
+
+        if type(steps) is not int or steps < 0:
+            return False
+
+        if type(minutes) is not int or not 0 <= minutes <= 1440:
+            return False
+
+        if type(breakCompleted) is not bool:
+            return False
+
+        return True
+
+    def calculatePoints(self, record):
+        if not self.validateRecord(record):
+            raise ValueError("Invalid movement record.")
+
+        points = 0
+
+        if record["steps"] >= self.__stepTarget:
+            points += 10
+
+        if record["activeMinutes"] >= self.__activeMinutesTarget:
+            points += 10
+
+        if record["breakCompleted"]:
+            points += 5
+
+        self.__vitalityPoints = points
+        return points        
+
+    def calculateScore(self, day):
+        records = self.getRecords(day)
+
+        if not records:
+            self._score = 0.0
+            return self._score
+
+        record = records[-1]
+
+        stepScore = min(record["steps"] / self.__stepTarget, 1) * 40
+
+        minutesScore = min(record["activeMinutes"] / self.__activeMinutesTarget, 1) * 40
+        breakScore = 0
+
+        if record["breakCompleted"]:
+            breakScore = 20
+
+        self._score = round(stepScore + minutesScore + breakScore, 2)
+        return self._score
+
+    def suggestWorkout(self, sleep, food):
+        if type(sleep) not in (int, float) or not 1 <= sleep <= 5:
+            raise ValueError("Sleep quality must be between 1 to 5.")
+
+        if type(food) not in (int, float) or not 0 <= food <= 100:
+            raise ValueError("Food score must be between 0 to 100.")
+
+        if sleep <= 2:
+            return "Low energy: try to get a gentle 15-minute walk."
+
+        if sleep >= 4 and food >= 70:
+            return "Higher energy: try 30 minutes of cardio or strength exercise."
+
+        return "Moderate energy: try a 20-minute walk or light exercise."
+
+    def getRecommendations(self, context):
+        day = context.get("date", date.today())
+        selectedDate = day.isoformat()
+
+        sleepSection = self._storage.getSection("sleep")
+        foodSection = self._storage.getSection("food")
+
+        sleepQuality = None
+        foodScore = None
+
+        for record in sleepSection.get("records", []):
+            if record.get("date") == selectedDate:
+                sleepQuality = record.get("sleepQuality")
+
+        for record in foodSection.get("records", []):
+            if record.get("date") == selectedDate:
+                foodScore = record.get("nourishmentScore")
+
+        if sleepQuality is None or foodScore is None:
+            return ["Please add Food and Sleep results for this date first."]
+
+        try:
+            suggestion = self.suggestWorkout(sleepQuality, foodScore)
+        except ValueError as error:
+            return [str(error)]
+
+        return [suggestion]
+
+    def generateScheduleBreak(self, start):
+        breakTime = datetime.combine(date.today(), start)
+
+        activities = [
+            ("Desk stretches", 3),
+            ("Walk around", 5),
+            ("Standing stretches", 3),
+            ("Short walk", 5)
+        ]
+
+        schedule = []
+
+        for activity, duration in activities:
+            breakTime += timedelta(minutes=self.__breakMinutes)
+
+            schedule.append({
+                "date": breakTime.date().isoformat(),
+                "time": breakTime.strftime("%H:%M"),
+                "activity": activity,
+                "durationMinutes": duration
+            })
+
+        return schedule
+
+    def _saveRecords(self):
+        for record in self._records:
+            record["points"] = self.calculatePoints(record)
+
+        return super()._saveRecords()

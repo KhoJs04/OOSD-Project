@@ -175,8 +175,11 @@ class Health_Module(ABC):
         self._storage.setSection(self.__moduleId, newSection)
 
         if self._storage.saveData():
-            return self._saveRecords()
+            return True
 
         self._records = deepcopy(oldSection.get("records", []))
         self._storage.setSection(self.__moduleId, oldSection)
-        return False        
+        return False
+        return False
+
+     
