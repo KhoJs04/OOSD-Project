@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 from copy import deepcopy
 from functools import singledispatchmethod
 
-
 class Health_Module(ABC):
     def __init__(self, moduleId, moduleName, storage):
         self.__moduleId = moduleId
@@ -27,6 +26,15 @@ class Health_Module(ABC):
         if not isinstance(record, dict):
             return False
 
+        recordId = record.get("id")
+
+        if not isinstance(recordId, str) or not recordId.strip():
+            return False
+
+        for existingRecord in self._records:
+            if existingRecord.get("id") == recordId:
+                return False
+
         if not self.validateRecord(record):
             return False
 
@@ -37,12 +45,27 @@ class Health_Module(ABC):
         if not isinstance(records, list) or not records:
             return False
 
+        usedIds = []
+
+        for existingRecord in self._records:
+            usedIds.append(existingRecord.get("id"))
+
         for record in records:
             if not isinstance(record, dict):
                 return False
 
+            recordId = record.get("id")
+
+            if not isinstance(recordId, str) or not recordId.strip():
+                return False
+
+            if recordId in usedIds:
+                return False
+
             if not self.validateRecord(record):
                 return False
+
+            usedIds.append(recordId)
 
         self._records.extend(deepcopy(records))
         return self._saveRecords()
@@ -165,7 +188,7 @@ class Health_Module(ABC):
             total += module.calculateScore(day) * 0.25
 
         return round(total, 2)
-    
+
     def _saveRecords(self):
         oldSection = self._storage.getSection(self.__moduleId)
 
@@ -180,6 +203,3 @@ class Health_Module(ABC):
         self._records = deepcopy(oldSection.get("records", []))
         self._storage.setSection(self.__moduleId, oldSection)
         return False
-        return False
-
-     
