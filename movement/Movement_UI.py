@@ -16,17 +16,17 @@ class Movement_UI(Module_UI):
         while True:
             print("**************************************")
             print("--- Movement Menu ---")
-            print("1. Add daily movement")
-            print("2. View a saved movement record")
-            print("3. Edit a saved movement record")
-            print("4. Delete a saved movement record")
-            print("5. Show break schedule starting now")
-            print("6. Suggest a workout")
-            print("7. Select a record to view points and score")
-            print("0. Return")
+            print("1. Add movement")
+            print("2. View movement")
+            print("3. Edit movement")
+            print("4. Delete movement")
+            print("5. Break times")
+            print("6. Workout ideas")
+            print("7. Points and score")
+            print("0. Back")
             print("**************************************")
 
-            choice = input("Choose an option: ").strip()
+            choice = input("Pick an option: ").strip()
 
             try:
                 if choice == "0":
@@ -38,14 +38,14 @@ class Movement_UI(Module_UI):
 
                     if self._module.getRecords(day):
                         self.displayResult(
-                            "A record already exists for this date. "
-                            "Use the edit option."
+                            "You already added movement for this date. "
+                            "Choose 3 to edit it."
                         )
                         continue
 
                     saved = self._module.addRecord(record)
                     self.displayResult(
-                        "Record saved." if saved else "Could not save the record."
+                        "Saved." if saved else "Could not save. Please try again."
                     )
 
                 elif choice == "2":
@@ -61,9 +61,9 @@ class Movement_UI(Module_UI):
                     )
 
                     if record["breakCompleted"]:
-                        self.displayResult("Breaks completed: Yes")
+                        self.displayResult("Finished planned breaks: Yes")
                     else:
-                        self.displayResult("Breaks completed: No")
+                        self.displayResult("Finished planned breaks: No")
 
                 elif choice == "3":
                     record = self._selectRecord()
@@ -71,7 +71,7 @@ class Movement_UI(Module_UI):
                     if record is None:
                         continue
 
-                    self.displayResult(f"Editing the record for {record['date']}.")
+                    self.displayResult(f"Enter the new values for {record['date']}.")
                     day = date.fromisoformat(record["date"])
                     updatedRecord = self._readMovementValues(day, record["id"])
                     updatedRecord.pop("id")
@@ -80,7 +80,7 @@ class Movement_UI(Module_UI):
                         record["id"], updatedRecord
                     )
                     self.displayResult(
-                        "Record updated." if saved else "Could not update the record."
+                        "Changes saved." if saved else "Could not save your changes. Please try again."
                     )
 
                 elif choice == "4":
@@ -90,34 +90,46 @@ class Movement_UI(Module_UI):
                         continue
 
                     answer = input(
-                        f"Delete the record for {record['date']}? (y/n): "
+                        f"Delete this record ({record['date']})? (y/n): "
                     ).strip().lower()
 
                     if answer == "y":
-                        saved = self._module.deleteRecord(record["id"])
+                        deleted = self._module.deleteRecord(record["id"])
                         self.displayResult(
-                            "Record deleted." if saved else "Could not delete the record."
+                            "Record deleted." if deleted
+                            else "Could not delete. Please try again."
                         )
                     else:
-                        self.displayResult("Deletion cancelled.")
+                        self.displayResult("Cancelled. Your record is still there.")
 
                 elif choice == "5":
                     self.showBreak()
 
                 elif choice == "6":
-                    self.showPoints()
+                    enteredDate = input(
+                        "Date (YYYY-MM-DD, Enter = today): "
+                    ).strip()
+
+                    try:
+                        day = date.fromisoformat(enteredDate) if enteredDate else date.today()
+                    except ValueError:
+                        raise ValueError("Enter a valid date, like 2026-12-06.")
+
+                    for suggestion in self._module.getRecommendations({"date": day}):
+                        self.displayResult(suggestion)
 
                 elif choice == "7":
                     self.showPoints()
 
                 else:
-                    self.displayResult("Choose a valid menu option.")
+                    self.displayResult("Pick a menu number from 0 to 7.")
+
             except ValueError as error:
                 self.displayResult(str(error))
 
     def readInput(self):
         enteredDate = input(
-            "Date (YYYY-MM-DD, or Enter for today): "
+            "Date (YYYY-MM-DD, Enter = today): "
         ).strip()
 
         try:
@@ -126,24 +138,24 @@ class Movement_UI(Module_UI):
             else:
                 day = date.today()
         except ValueError:
-            raise ValueError("Enter a valid date using YYYY-MM-DD.")
+            raise ValueError("Enter a valid date, like 2026-12-06.")
 
         recordId = "M" + day.strftime("%Y%m%d")
         return self._readMovementValues(day, recordId)
 
     def _readMovementValues(self, day, recordId):
         try:
-            self.__stepInput = int(input("Steps completed: "))
-            self.__minutesInput = int(input("Active minutes completed: "))
+            self.__stepInput = int(input("Steps: "))
+            self.__minutesInput = int(input("Active minutes: "))
         except ValueError:
-            raise ValueError("Enter whole numbers for steps and minutes.")
+            raise ValueError("Use whole numbers for steps and minutes.")
 
         answer = input(
-            "Completed your planned movement breaks? (y/n): "
+            "Did you finish your planned breaks? (y/n): "
         ).strip().lower()
 
         if answer not in ["y", "n"]:
-            raise ValueError("Enter y or n for break completion.")
+            raise ValueError("Please type y or n.")
 
         self.__breakCompleted = answer == "y"
 
@@ -157,8 +169,8 @@ class Movement_UI(Module_UI):
 
         if not self._module.validateRecord(self._inputData):
             raise ValueError(
-                "Steps must be zero or above. "
-                "Active minutes must be between 0 and 1440."
+                "Steps must be 0 or more. "
+                "Active minutes must be from 0 to 1440."
             )
 
         return self._inputData.copy()
@@ -167,10 +179,10 @@ class Movement_UI(Module_UI):
         records = self._module.getAllRecords()
 
         if not records:
-            self.displayResult("No saved movement records. Add a record first.")
+            self.displayResult("No records yet. Choose 1 to add one.")
             return None
 
-        print("\n--- Saved Movement Records ---")
+        print("\n--- Your Movement Records ---")
 
         for number, record in enumerate(records, start=1):
             print(
@@ -179,13 +191,13 @@ class Movement_UI(Module_UI):
                 f"{record['activeMinutes']} active minutes"
             )
 
-        print("0. Cancel")
+        print("0. Back")
 
         while True:
             try:
-                selected = int(input("Choose a record number: "))
+                selected = int(input("Pick a record number: "))
             except ValueError:
-                self.displayResult("Enter a whole-number choice.")
+                self.displayResult("Type a whole number from the list.")
                 continue
 
             if selected == 0:
@@ -194,14 +206,14 @@ class Movement_UI(Module_UI):
             if 1 <= selected <= len(records):
                 return records[selected - 1]
 
-            self.displayResult("Choose one of the listed record numbers.")
+            self.displayResult("That number is not in the list. Try again.")
 
     def showBreak(self):
         current = datetime.now()
         schedule = self._module.generateScheduleBreak(current.time())
 
         self.displayResult(
-            f"Break schedule starting from now ({current.strftime('%H:%M')}):"
+            f"Your next breaks (starting now, {current.strftime('%H:%M')}):"
         )
 
         for item in schedule:
@@ -222,69 +234,17 @@ class Movement_UI(Module_UI):
         score = self.getModuleScore(day)
 
         self.displayResult(f"Date: {record['date']}")
-        self.displayResult(f"Vitality points: {self.__vitalityPoints}")
-        self.displayResult(f"Movement score: {score:.2f}/100")
-        return records[selected - 1]
-
-    def _selectRecord(self):
-        records = self._module.getAllRecords()
-
-        if not records:
-            self.displayResult("No saved movement records. Add a record first.")
-            return None
-
-        print("\n--- Saved Movement Records ---")
-
-        for number, record in enumerate(records, start=1):
-            print(
-                f"{number}. {record['date']} | "
-                f"{record['steps']} steps | "
-                f"{record['activeMinutes']} active minutes"
-            )
-
-        print("0. Cancel")
-
-        while True:
-            try:
-                selected = int(input("Choose a record number: "))
-            except ValueError:
-                self.displayResult("Enter a whole-number choice.")
-                continue
-
-            if selected == 0:
-                return None
-
-            if 1 <= selected <= len(records):
-                return records[selected - 1]
-
-            self.displayResult("Choose one of the listed record numbers.")
-
-    def showBreak(self):
-        current = datetime.now()
-        schedule = self._module.generateScheduleBreak(current.time())
-
-        self.displayResult(
-            f"Break schedule starting from now ({current.strftime('%H:%M')}):"
-        )
-
-        for item in schedule:
-            self.__timerBreak = item["time"]
-            self.displayResult(
-                f"{item['date']} {self.__timerBreak} - "
-                f"{item['activity']} - {item['durationMinutes']} minutes"
-            )
-
-    def showPoints(self):
-        record = self._selectRecord()
-
-        if record is None:
-            return
-
-        day = date.fromisoformat(record["date"])
-        self.__vitalityPoints = self._module.calculatePoints(record)
-        score = self.getModuleScore(day)
-
-        self.displayResult(f"Date: {record['date']}")
-        self.displayResult(f"Vitality points: {self.__vitalityPoints}")
+        self.displayResult(f"Points earned: {self.__vitalityPoints}")
         self.displayResult(f"Movement score: {score:.2f}/100")
 
+        print("\n--- How You Get Points ---")
+        print("Hit your step goal: +10 points")
+        print("Hit your active-minute goal: +10 points")
+        print("Finish your planned breaks: +5 points")
+        print("Full points: 25 for one daily record")
+
+        print("\n--- How Your Score Works ---")
+        print("Steps towards your goal: up to 40/100")
+        print("Active minutes towards your goal: up to 40/100")
+        print("Finish your planned breaks: 20/100")
+        print("Full score: 100/100")

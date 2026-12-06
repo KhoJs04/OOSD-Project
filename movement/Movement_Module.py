@@ -12,19 +12,19 @@ class Movement_Module(Health_Module):
         breakMinutes=60
     ):
         if type(stepTarget) is not int or stepTarget <= 0:
-            raise ValueError("Step target must be a positive whole number.")
+            raise ValueError("Step goal must be a whole number above 0.")
 
         if (
             type(activeMinutesTarget) is not int
             or not 1 <= activeMinutesTarget <= 1440
         ):
-            raise ValueError("Active-minute target must be between 1 and 1440.")
+            raise ValueError("Active-minute goal must be from 1 to 1440.")
 
         if (
             type(breakMinutes) is not int
             or not 1 <= breakMinutes <= 1440
         ):
-            raise ValueError("Break interval must be between 1 and 1440 minutes.")
+            raise ValueError("Time between breaks must be from 1 to 1440 minutes.")
 
         super().__init__("movement", "Rise & Active", storage)
 
@@ -66,7 +66,7 @@ class Movement_Module(Health_Module):
 
     def calculatePoints(self, record):
         if not self.validateRecord(record):
-            raise ValueError("Invalid movement record.")
+            raise ValueError("Some movement values are invalid.")
 
         points = 0
 
@@ -93,7 +93,9 @@ class Movement_Module(Health_Module):
 
         stepScore = min(record["steps"] / self.__stepTarget, 1) * 40
         minutesScore = min(
-            record["activeMinutes"] / self.__activeMinutesTarget, 1) * 40
+            record["activeMinutes"] / self.__activeMinutesTarget, 1
+        ) * 40
+
         breakScore = 0
 
         if record["breakCompleted"]:
@@ -104,18 +106,18 @@ class Movement_Module(Health_Module):
 
     def suggestWorkout(self, sleep, food):
         if type(sleep) not in (int, float) or not 1 <= sleep <= 5:
-            raise ValueError("Sleep quality must be between 1 and 5.")
+            raise ValueError("Sleep quality must be from 1 to 5.")
 
         if type(food) not in (int, float) or not 0 <= food <= 100:
-            raise ValueError("Food score must be between 0 and 100.")
+            raise ValueError("Food score must be from 0 to 100.")
 
         if sleep <= 2:
-            return "Low energy: try a gentle 15-minute walk."
+            return "Your sleep was not great. Try an easy 15-minute walk."
 
         if sleep >= 4 and food >= 70:
-            return "Higher energy: try 30 minutes of cardio or strength exercise."
+            return "Your food and sleep results look good. Try 30 minutes of cardio or strength exercise."
 
-        return "Moderate energy: try a 20-minute walk or light exercise."
+        return "Try a 20-minute walk or some light exercise."
 
     def getRecommendations(self, context):
         day = context.get("date", date.today())
@@ -136,7 +138,7 @@ class Movement_Module(Health_Module):
                 foodScore = record.get("nourishmentScore")
 
         if sleepQuality is None or foodScore is None:
-            return ["Please add Food and Sleep results for this date first."]
+            return ["Add the missing food or sleep record for this date first."]
 
         try:
             suggestion = self.suggestWorkout(sleepQuality, foodScore)

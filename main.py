@@ -10,7 +10,7 @@ def main():
         print("Could not load the data file. Check its JSON contents.")
         return
 
-    print("--- Set Your Movement Targets ---")
+    print("--- Set Your Movement Targets Plan ---")
     print("Press Enter to use a default value.")
 
     while True:
