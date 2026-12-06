@@ -1,13 +1,36 @@
-from core.Health_Module import Health_Module
+from copy import deepcopy
 from datetime import date, datetime, timedelta
+from core.Health_Module import Health_Module
+
 
 class Movement_Module(Health_Module):
-    def __init__(self, storage):
+    def __init__(
+        self,
+        storage,
+        stepTarget=5000,
+        activeMinutesTarget=30,
+        breakMinutes=60
+    ):
+        if type(stepTarget) is not int or stepTarget <= 0:
+            raise ValueError("Step target must be a positive whole number.")
+
+        if (
+            type(activeMinutesTarget) is not int
+            or not 1 <= activeMinutesTarget <= 1440
+        ):
+            raise ValueError("Active-minute target must be between 1 and 1440.")
+
+        if (
+            type(breakMinutes) is not int
+            or not 1 <= breakMinutes <= 1440
+        ):
+            raise ValueError("Break interval must be between 1 and 1440 minutes.")
+
         super().__init__("movement", "Rise & Active", storage)
 
-        self.__breakMinutes = 60
-        self.__stepTarget = 5000
-        self.__activeMinutesTarget = 30
+        self.__stepTarget = stepTarget
+        self.__activeMinutesTarget = activeMinutesTarget
+        self.__breakMinutes = breakMinutes
         self.__vitalityPoints = 0
 
     def validateRecord(self, record):
@@ -57,7 +80,7 @@ class Movement_Module(Health_Module):
             points += 5
 
         self.__vitalityPoints = points
-        return points        
+        return points
 
     def calculateScore(self, day):
         records = self.getRecords(day)
@@ -69,8 +92,8 @@ class Movement_Module(Health_Module):
         record = records[-1]
 
         stepScore = min(record["steps"] / self.__stepTarget, 1) * 40
-
-        minutesScore = min(record["activeMinutes"] / self.__activeMinutesTarget, 1) * 40
+        minutesScore = min(
+            record["activeMinutes"] / self.__activeMinutesTarget, 1) * 40
         breakScore = 0
 
         if record["breakCompleted"]:
@@ -81,13 +104,13 @@ class Movement_Module(Health_Module):
 
     def suggestWorkout(self, sleep, food):
         if type(sleep) not in (int, float) or not 1 <= sleep <= 5:
-            raise ValueError("Sleep quality must be between 1 to 5.")
+            raise ValueError("Sleep quality must be between 1 and 5.")
 
         if type(food) not in (int, float) or not 0 <= food <= 100:
-            raise ValueError("Food score must be between 0 to 100.")
+            raise ValueError("Food score must be between 0 and 100.")
 
         if sleep <= 2:
-            return "Low energy: try to get a gentle 15-minute walk."
+            return "Low energy: try a gentle 15-minute walk."
 
         if sleep >= 4 and food >= 70:
             return "Higher energy: try 30 minutes of cardio or strength exercise."
@@ -136,7 +159,6 @@ class Movement_Module(Health_Module):
 
         for activity, duration in activities:
             breakTime += timedelta(minutes=self.__breakMinutes)
-
             schedule.append({
                 "date": breakTime.date().isoformat(),
                 "time": breakTime.strftime("%H:%M"),
@@ -145,6 +167,9 @@ class Movement_Module(Health_Module):
             })
 
         return schedule
+
+    def getAllRecords(self):
+        return deepcopy(self._records)
 
     def _saveRecords(self):
         for record in self._records:

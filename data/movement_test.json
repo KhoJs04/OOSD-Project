@@ -3,7 +3,7 @@
         "records": [
             {
                 "id": "M001",
-                "date": "2026-12-05",
+                "date": "2026-12-06",
                 "steps": 5000,
                 "activeMinutes": 30,
                 "breakCompleted": true,
@@ -14,7 +14,7 @@
     "food": {
         "records": [
             {
-                "date": "2026-12-05",
+                "date": "2026-12-06",
                 "nourishmentScore": 80
             }
         ]
@@ -22,7 +22,7 @@
     "sleep": {
         "records": [
             {
-                "date": "2026-12-05",
+                "date": "2026-12-06",
                 "sleepQuality": 4
             }
         ]

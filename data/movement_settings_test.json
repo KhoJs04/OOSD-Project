@@ -1,0 +1,14 @@
+{
+    "movement": {
+        "records": [
+            {
+                "id": "CUSTOM001",
+                "date": "2026-12-06",
+                "steps": 5000,
+                "activeMinutes": 30,
+                "breakCompleted": true,
+                "points": 5
+            }
+        ]
+    }
+}
