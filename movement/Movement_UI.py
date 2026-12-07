@@ -138,7 +138,7 @@ class Movement_UI(Module_UI):
             else:
                 day = date.today()
         except ValueError:
-            raise ValueError("Enter a valid date, like 2026-12-06.")
+            raise ValueError("Enter a valid date, like 2026-12-01.")
 
         recordId = "M" + day.strftime("%Y%m%d")
         return self._readMovementValues(day, recordId)
