@@ -1,0 +1,20 @@
+{
+    "social": {
+        "records": [
+            {
+                "id": "S20261209",
+                "date": "2026-12-09",
+                "mood": "Exhausted",
+                "socialActivityDone": false
+            }
+        ],
+        "contacts": [
+            {
+                "contactId": "C1",
+                "name": "illham",
+                "intervalDays": 2,
+                "lastContactDate": "2026-12-09"
+            }
+        ]
+    }
+}
