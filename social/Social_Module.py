@@ -2,7 +2,6 @@ from datetime import date
 from core.Health_Module import Health_Module
 from social.Social_Contact import Social_Contact
 
-
 class Social_Module(Health_Module):
     def __init__(self, storage):
         super().__init__("social", "Bond & Connect", storage)

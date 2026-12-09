@@ -1,6 +1,5 @@
 from datetime import date, timedelta
 
-
 class Social_Contact:
     def __init__(self, contactId, name, intervalDays, lastContactDate):
         if not isinstance(contactId, str) or not contactId.strip():

@@ -1,9 +1,3 @@
-# Class: Social_UI
-# Implemented by: Kho Jia Sen
-# Matric number: 110498
-# AI assistance: ChatGPT helped with code suggestions,
-# explanations and debugging.
-
 from datetime import date
 from core.Module_UI import Module_UI
 from social.Social_Contact import Social_Contact

@@ -1,9 +1,3 @@
-# File: main.py
-# Implemented by: Kho Jia Sen
-# Matric number: 110498
-# AI assistance: ChatGPT helped with code suggestions,
-# explanations and debugging.
-
 from data.Json_Storage import Json_Storage
 from movement.Movement_Module import Movement_Module
 from movement.Movement_UI import Movement_UI
