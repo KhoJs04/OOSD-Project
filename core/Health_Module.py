@@ -203,3 +203,6 @@ class Health_Module(ABC):
         self._records = deepcopy(oldSection.get("records", []))
         self._storage.setSection(self.__moduleId, oldSection)
         return False
+
+    def getAllRecords(self):
+        return deepcopy(self._records)
