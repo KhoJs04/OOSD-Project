@@ -177,6 +177,9 @@ class Health_Module(ABC):
 
         return matchingRecords
 
+    def getAllRecords(self):
+        return deepcopy(self._records)
+
     @staticmethod
     def overallScore(modules, day):
         if len(modules) != 4:
@@ -203,6 +206,3 @@ class Health_Module(ABC):
         self._records = deepcopy(oldSection.get("records", []))
         self._storage.setSection(self.__moduleId, oldSection)
         return False
-
-    def getAllRecords(self):
-        return deepcopy(self._records)

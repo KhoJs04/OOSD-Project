@@ -225,11 +225,3 @@ class Social_Module(Health_Module):
 
     def getMoodOptions(self):
         return self.__moodOptions.copy()
-
-    def getAllRecords(self):
-        records = []
-
-        for record in self._records:
-            records.append(record.copy())
-
-        return records

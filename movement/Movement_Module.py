@@ -133,9 +133,14 @@ class Movement_Module(Health_Module):
             if record.get("date") == selectedDate:
                 sleepQuality = record.get("sleepQuality")
 
-        for record in foodSection.get("records", []):
-            if record.get("date") == selectedDate:
-                foodScore = record.get("nourishmentScore")
+        foodSummary = foodSection.get("dailyResults", {}).get(selectedDate)
+
+        if isinstance(foodSummary, dict):
+            foodScore = foodSummary.get("nourishmentScore")
+        else:
+            for record in foodSection.get("records", []):
+                if record.get("date") == selectedDate:
+                    foodScore = record.get("nourishmentScore")
 
         if sleepQuality is None or foodScore is None:
             return ["Add the missing food or sleep record for this date first."]
@@ -170,8 +175,6 @@ class Movement_Module(Health_Module):
 
         return schedule
 
-    def getAllRecords(self):
-        return deepcopy(self._records)
 
     def _saveRecords(self):
         for record in self._records:
