@@ -1,6 +1,12 @@
+# File: main.py
+#Done by: Kho Jia Sen (110498)
+
 from data.Json_Storage import Json_Storage
+from core.Dashboard_UI import Dashboard_UI
 from food.Food_Module import Food_Module
 from food.Food_UI import Food_UI
+from sleep.Sleep_Module import Sleep_Module
+from sleep.Sleep_UI import Sleep_UI
 from movement.Movement_Module import Movement_Module
 from movement.Movement_UI import Movement_UI
 from social.Social_Module import Social_Module
@@ -45,7 +51,7 @@ def main():
     storage = Json_Storage("data/youthvital.json")
 
     if not storage.loadData():
-        print("Could not load the data file. Check its JSON contents.")
+        print("Could not load the data file.")
         return
 
     try:
@@ -55,44 +61,31 @@ def main():
         return
     foodUI = Food_UI(food)
 
-    social = Social_Module(storage)
+    try:
+        sleep = Sleep_Module(storage)
+    except ValueError as error:
+        print(f"Could not open Sleep: {error}")
+        return
+    sleepUI = Sleep_UI(sleep)
+
+    try:
+        social = Social_Module(storage)
+    except ValueError as error:
+        print(f"Could not open Social: {error}")
+        return
     socialUI = Social_UI(social)
 
-    movementUI = None
+    movement = Movement_Module(storage)
+    movementUI = Movement_UI(movement)
 
-    while True:
-        print("\n**************************************")
-        print("--- YouthVital Main Menu ---")
-        print("1. Food - Fuel & Nourish")
-        print("2. Sleep - Rest & Reset")
-        print("3. Movement - Rise & Active")
-        print("4. Social - Bond & Connect")
-        print("0. Exit")
-        print("**************************************")
+    def setupMovement():
+        return createMovementUI(storage)
 
-        choice = input("Choose an option: ").strip()
-
-        if choice == "1":
-            foodUI.show()
-
-        elif choice == "2":
-            print("Sleep is not available yet.")
-
-        elif choice == "3":
-            if movementUI is None:
-                movementUI = createMovementUI(storage)
-
-            movementUI.show()
-
-        elif choice == "4":
-            socialUI.show()
-
-        elif choice == "0":
-            print("Thanks for using YouthVital!")
-            return
-
-        else:
-            print("Choose one of the listed menu numbers.")
+    dashboard = Dashboard_UI(
+        [foodUI, sleepUI, movementUI, socialUI],
+        movementSetup=setupMovement
+    )
+    dashboard.showDashboard()
 
 
 if __name__ == "__main__":

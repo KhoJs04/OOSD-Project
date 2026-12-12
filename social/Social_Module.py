@@ -1,3 +1,7 @@
+# Class: Social_Module
+#Done by: Kho Jia Sen (110498)
+
+from copy import deepcopy
 from datetime import date
 from core.Health_Module import Health_Module
 from social.Social_Contact import Social_Contact
@@ -40,6 +44,19 @@ class Social_Module(Health_Module):
             )
 
             self.__contacts.append(contact)
+
+        if not isinstance(self._records, list):
+            raise ValueError("Saved Social records must be a list.")
+
+        for record in self._records:
+            if not self.validateRecord(record):
+                raise ValueError("Check the saved Social records in the JSON file.")
+
+        section = storage.getSection("social")
+
+        if section and section.get("dailyResults") != self._buildDailyResults():
+            if not self._saveRecords():
+                raise ValueError("Could not update the saved Social scores.")
 
     def validateRecord(self, record):
         if not isinstance(record, dict):
@@ -90,20 +107,60 @@ class Social_Module(Health_Module):
         return "Try a group activity or plan a meal with friends."
 
     def calculateScore(self, day):
+        result = self.getDailyResult(day)
+
+        if result is None:
+            self._score = 0.0
+        else:
+            self._score = result["socialScore"]
+
+        return self._score
+
+    def getDailyResult(self, day):
         records = self.getRecords(day)
 
         if not records:
-            self._score = 0.0
-            return self._score
+            return None
 
         record = records[-1]
-        score = 50.0
+        moodPoints = {
+            "Lonely": 25,
+            "Exhausted": 25,
+            "Normal": 75,
+            "Full of energy": 100
+        }
+        activityPoints = 100 if record["socialActivityDone"] else 0
 
-        if record["socialActivityDone"]:
-            score += 50.0
+        return {
+            "date": day.isoformat(),
+            "mood": record["mood"],
+            "socialEngagementScore": activityPoints,
+            "mentalWellbeingScore": moodPoints[record["mood"]],
+            "socialScore": 50.0 + activityPoints * 0.5
+        }
 
-        self._score = score
-        return self._score
+    def _buildDailyResults(self):
+        results = {}
+
+        for record in self._records:
+            day = date.fromisoformat(record["date"])
+            results[record["date"]] = self.getDailyResult(day)
+
+        return results
+
+    def _saveRecords(self):
+        oldSection = self._storage.getSection("social")
+        newSection = deepcopy(oldSection)
+        newSection["records"] = deepcopy(self._records)
+        newSection["dailyResults"] = self._buildDailyResults()
+        self._storage.setSection("social", newSection)
+
+        if self._storage.saveData():
+            return True
+
+        self._records = deepcopy(oldSection.get("records", []))
+        self._storage.setSection("social", oldSection)
+        return False
 
     def getRecommendations(self, context):
         day = context.get("date", date.today())
@@ -114,6 +171,26 @@ class Social_Module(Health_Module):
 
         record = records[-1]
         mood = record["mood"]
+
+        sleepRecords = self._storage.getSection("sleep").get("records", [])
+        sleepResult = None
+
+        for sleepRecord in sleepRecords:
+            if sleepRecord.get("date") == day.isoformat():
+                sleepResult = sleepRecord
+
+        if sleepResult is not None:
+            quality = sleepResult.get("sleepQuality")
+            hours = sleepResult.get("hoursSlept")
+            lowQuality = type(quality) in (int, float) and 1 <= quality <= 2
+            shortSleep = type(hours) in (int, float) and 0 < hours < 6
+
+            if lowQuality or shortSleep:
+                return [
+                    "Your sleep was short or rated low. Keep plans simple today.",
+                    "Try a short call or sit with a friend for a while.",
+                    "Not sure what to say? Try: " + self.__icebreakers[0]
+                ]
 
         suggestions = [self.checkMood(mood)]
 

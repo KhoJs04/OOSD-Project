@@ -1,3 +1,6 @@
+# Class: Social_UI
+#Done by: Kho Jia Sen (110498)
+
 from datetime import date
 from core.Module_UI import Module_UI
 from social.Social_Contact import Social_Contact
@@ -428,12 +431,17 @@ class Social_UI(Module_UI):
 
         day = date.fromisoformat(record["date"])
         score = self.getModuleScore(day)
+        result = self._module.getDailyResult(day)
 
         self.displayResult(f"Date: {record['date']}")
         self.displayResult(f"Social score: {score:.2f}/100")
+        self.displayResult(f"Social activity points: {result['socialEngagementScore']}/100")
+        self.displayResult(f"Mood points: {result['mentalWellbeingScore']}/100")
 
         print("\n--- How Your Score Works ---")
         print("Record your mood: 50 points")
         print("Do a social activity: another 50 points")
         print("Full score: 100/100")
         print("Your mood choice does not reduce your score.")
+        print("Mood points are separate from your Social and Vitality scores.")
+        print("Mood points: Lonely/Exhausted = 25, Normal = 75, Full of energy = 100.")

@@ -1,3 +1,6 @@
+#class: Json_Storage
+#Done by: Kho Jia Sen (110498)
+
 import json
 from datetime import datetime
 from copy import deepcopy

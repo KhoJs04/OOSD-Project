@@ -1,3 +1,6 @@
+# Class: Social_Contact
+# Done by: Kho Jia Sen (110498)
+
 from datetime import date, timedelta
 
 class Social_Contact:
