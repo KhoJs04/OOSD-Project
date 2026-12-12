@@ -1,5 +1,5 @@
 # Class: Social_Module
-#Done by: Kho Jia Sen (110498)
+# Done by: Kho Jia Sen (110498)
 
 from copy import deepcopy
 from datetime import date

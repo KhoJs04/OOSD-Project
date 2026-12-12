@@ -6,7 +6,7 @@ from core.Module_UI import Module_UI
 
 
 class Dashboard_UI:
-    def __init__(self, moduleUIs, movementSetup=None):
+    def __init__(self, moduleUIs):
         if len(moduleUIs) != 4:
             raise ValueError("Add Food, Sleep, Movement and Social in order.")
 
@@ -18,7 +18,6 @@ class Dashboard_UI:
         self.__moduleUIs = list(moduleUIs)
         self.__currentModule = ""
         self.__statusMessage = ""
-        self.__movementSetup = movementSetup
 
     def showDashboard(self):
         while True:
@@ -54,11 +53,6 @@ class Dashboard_UI:
             return
 
         index = names.index(name)
-
-        if name == "Movement" and self.__movementSetup is not None:
-            self.__moduleUIs[index] = self.__movementSetup()
-            self.__movementSetup = None
-
         self.__currentModule = name
         self.__moduleUIs[index].show()
         self.__currentModule = ""
@@ -67,17 +61,21 @@ class Dashboard_UI:
         day = date.today()
         names = ["Food", "Sleep", "Movement", "Social"]
         total = 0.0
+        scores = []
 
         print(f"\n--- Today's Scores: {day.isoformat()} ---")
 
         for name, moduleUI in zip(names, self.__moduleUIs):
             score = moduleUI.getModuleScore(day)
+            scores.append(score)
             print(f"{name}: {score:.2f}/100")
             total += score * 0.25
 
         print(f"Vitality Score: {total:.2f}/100")
         print("Each module carries 25%.")
-        print("No daily record currently")
+
+        if all(score == 0 for score in scores):
+            print("No scores yet today. Open a module to add today's records.")
 
     def showMessage(self, text):
         self.__statusMessage = text

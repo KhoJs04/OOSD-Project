@@ -1,8 +1,5 @@
 # Class: Sleep_UI
-# Original author: [Teammate to fill in name]
-# Matric number: [Teammate to fill in matric number]
-# Integration and fixes: Kho Jia Sen (110498).
-# AI assistance: ChatGPT helped review, combine and test this version.
+#Done by: Slyvester Jubin Anak Reynold (108536)
 
 from datetime import date, timedelta
 from core.Module_UI import Module_UI

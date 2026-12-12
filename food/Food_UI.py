@@ -1,5 +1,5 @@
 # Class: Food_UI
-#Done by: Mohamad Haziq Hawwas bin Saharuddin (111106)
+#Done by: Mohammad Haziq Hawwas bin Saharuddin (111106)
 
 from datetime import date, datetime
 from core.Module_UI import Module_UI

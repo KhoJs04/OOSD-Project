@@ -1,5 +1,5 @@
 # Class: Social_UI
-#Done by: Kho Jia Sen (110498)
+# Done by: Kho Jia Sen (110498)
 
 from datetime import date
 from core.Module_UI import Module_UI

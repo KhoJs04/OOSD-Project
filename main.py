@@ -1,5 +1,5 @@
 # File: main.py
-#Done by: Kho Jia Sen (110498)
+# Done by: Kho Jia Sen (110498)
 
 from data.Json_Storage import Json_Storage
 from core.Dashboard_UI import Dashboard_UI
@@ -75,16 +75,9 @@ def main():
         return
     socialUI = Social_UI(social)
 
-    movement = Movement_Module(storage)
-    movementUI = Movement_UI(movement)
+    movementUI = createMovementUI(storage)
 
-    def setupMovement():
-        return createMovementUI(storage)
-
-    dashboard = Dashboard_UI(
-        [foodUI, sleepUI, movementUI, socialUI],
-        movementSetup=setupMovement
-    )
+    dashboard = Dashboard_UI([foodUI, sleepUI, movementUI, socialUI])
     dashboard.showDashboard()
 
 
