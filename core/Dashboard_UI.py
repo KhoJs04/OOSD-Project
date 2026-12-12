@@ -1,12 +1,13 @@
 # Class: Dashboard_UI
 # Done by: Kho Jia Sen (110498)
+# AI assistance: ChatGPT helped with code suggestions and debugging.
 
 from datetime import date
 from core.Module_UI import Module_UI
 
 
 class Dashboard_UI:
-    def __init__(self, moduleUIs):
+    def __init__(self, moduleUIs, movementSetup=None):
         if len(moduleUIs) != 4:
             raise ValueError("Add Food, Sleep, Movement and Social in order.")
 
@@ -18,6 +19,7 @@ class Dashboard_UI:
         self.__moduleUIs = list(moduleUIs)
         self.__currentModule = ""
         self.__statusMessage = ""
+        self.__movementSetup = movementSetup
 
     def showDashboard(self):
         while True:
@@ -53,6 +55,11 @@ class Dashboard_UI:
             return
 
         index = names.index(name)
+
+        if name == "Movement" and self.__movementSetup is not None:
+            self.__moduleUIs[index] = self.__movementSetup()
+            self.__movementSetup = None
+
         self.__currentModule = name
         self.__moduleUIs[index].show()
         self.__currentModule = ""
@@ -73,6 +80,9 @@ class Dashboard_UI:
 
         print(f"Vitality Score: {total:.2f}/100")
         print("Each module carries 25%.")
+
+        if self.__movementSetup is not None:
+            print("Movement uses default targets until you open it and set yours.")
 
         if all(score == 0 for score in scores):
             print("No scores yet today. Open a module to add today's records.")

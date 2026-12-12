@@ -1,5 +1,6 @@
 # Class: Json_Storage
 # Done by: Kho Jia Sen (110498)
+# AI assistance: ChatGPT helped with code suggestions and debugging.
 
 import json
 from datetime import datetime

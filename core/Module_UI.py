@@ -1,5 +1,6 @@
 # Class: Module_UI
 # Done by: Kho Jia Sen (110498)
+# AI assistance: ChatGPT helped with code suggestions and debugging.
 
 from abc import ABC, abstractmethod
 

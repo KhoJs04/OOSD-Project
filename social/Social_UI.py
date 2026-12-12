@@ -1,5 +1,6 @@
 # Class: Social_UI
 # Done by: Kho Jia Sen (110498)
+# AI assistance: ChatGPT helped with code suggestions and debugging.
 
 from datetime import date
 from core.Module_UI import Module_UI

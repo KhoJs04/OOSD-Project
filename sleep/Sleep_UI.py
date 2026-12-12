@@ -1,5 +1,6 @@
 # Class: Sleep_UI
 #Done by: Slyvester Jubin Anak Reynold (108536)
+# AI assistance: ChatGPT helped with code suggestions and debugging.
 
 from datetime import date, timedelta
 from core.Module_UI import Module_UI

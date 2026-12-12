@@ -1,6 +1,6 @@
 # Class: Food_Module
 # Done by: Muhammad Haziq Hawwas bin Saharuddin (111106)
-
+# AI assistance: ChatGPT helped with code suggestions and debugging.
 
 import uuid
 from copy import deepcopy
@@ -11,12 +11,11 @@ from core.Health_Module import Health_Module
 
 _SCORE_RULE = "wholesome_ratio_v1"
 
-# Estimated preparation times for this project's example catalogue.
 _MEAL_IDEAS = [
     (1, "Fruit and milk", "use ready-to-eat fruit and milk"),
     (3, "Yogurt with fruit", "add chopped fruit to plain yogurt"),
     (5, "Banana sandwich", "use wholemeal bread, banana and peanut butter"),
-    (10, "Egg-and-veg noodles", "add an egg and vegetables to plain noodles"),
+    (10, "Egg and veg noodles", "add an egg and vegetables to plain noodles"),
     (15, "Veg omelette and toast", "use eggs, vegetables and bread"),
     (20, "Rice with egg and vegetables", "use rice, an egg and vegetables")
 ]
@@ -35,7 +34,7 @@ class Food_Module(Health_Module):
             raise ValueError("Enter a meal prep time from 1 to 120 minutes.")
 
         super().__init__("food", "Fuel & Nourish", storage)
-        # Kept under the existing diagram name; this attribute stores the target.
+
         self.__waterIntakeMl = float(waterIntakeMl)
         self.__mealTags = ["healthy", "balanced", "oily", "sugary"]
         self.__sugarAlertLimit = sugarAlertLimit
@@ -45,7 +44,6 @@ class Food_Module(Health_Module):
             if not self.validateRecord(record):
                 raise ValueError("Some saved food data is invalid. Check your data file.")
 
-        # Refresh older computed results while keeping the raw entries.
         section = storage.getSection("food")
         if section and (
             section.get("scoreRule") != _SCORE_RULE
@@ -102,8 +100,7 @@ class Food_Module(Health_Module):
             raise ValueError("Enter a valid date.")
         meals = self._recordsofType(day, "meal")
         wholesome = 0
-        # Project grouping: healthy/balanced are wholesome;
-        # oily/sugary are the processed categories.
+
         for meal in meals:
             if meal["tag"] in ["healthy", "balanced"]:
                 wholesome += 1
@@ -176,7 +173,7 @@ class Food_Module(Health_Module):
             loggedTime = datetime.strptime(meal["mealTime"], "%H:%M").time()
             mealTimes.append(datetime.combine(day, loggedTime))
         latestMeal = max(mealTimes)
-        # Demonstration rule for this assignment, not a measured forecast.
+
         start = latestMeal + timedelta(hours=2)
         end = latestMeal + timedelta(hours=3)
         return (

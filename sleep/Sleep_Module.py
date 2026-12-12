@@ -1,5 +1,6 @@
 # Class: Sleep_Module
 #Done by: Slyvester Jubin Anak Reynold (108536)
+# AI assistance: ChatGPT helped with code suggestions and debugging.
 
 import datetime
 from functools import singledispatchmethod
